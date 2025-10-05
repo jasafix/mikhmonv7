@@ -1,0 +1,39 @@
+#source code bash https://laksa19.github.io/install-mikhmon.txt
+#bin/bash
+pkg install git php -y
+git clone https://github.com/jasafix/mikhmonv7.git
+cat >start-mikhmon <<EOL
+#bin/bash
+if pgrep "php" >/dev/null 2>&1 ; then
+killall php
+fi
+cd mikhmonv7
+php -S 0.0.0.0:8080
+EOL
+cat >update-mikhmon <<EOL
+#bin/bash
+mkdir ~/backup-mikhmon
+cp ~/mikhmonv7/include/config.php ~/backup-mikhmon/config.php
+cp -rf ~/mikhmonv7/voucher/. ~/backup-mikhmon/voucher/
+cp -rf ~/mikhmonv7/img/. ~/backup-mikhmon/img/
+rm -rf mikhmonv7
+rm ~/backup-mikhmon/voucher/print.php
+rm ~/backup-mikhmon/voucher/printbt.php
+git clone https://github.com/laksa19/mikhmonv7.git
+cp ~/backup-mikhmon/config.php ~/mikhmonv7/include/config.php
+cp -rf ~/backup-mikhmon/voucher/. ~/mikhmonv7/voucher/
+cp -rf ~/backup-mikhmon/img/. ~/mikhmonv7/img/
+rm -rf ~/backup-mikhmon
+./start-mikhmon
+EOL
+cat >remove-mikhmon <<EOL
+#bin/bash
+rm -rf mikhmonv7
+EOL
+cat >.bashrc <<EOL	
+~/start-mikhmon	
+EOL
+chmod +x start-mikhmon
+chmod +x update-mikhmon
+chmod +x remove-mikhmon
+./start-mikhmon
